@@ -38,6 +38,12 @@ final class TennisScores extends Component
      */
     public bool $upgradeRequired = false;
 
+    /**
+     * The plan the API named in the 403 body's `upgrade_tier`, upper-cased.
+     * Null when the body names none, and the notice then says "a higher plan".
+     */
+    public ?string $requiredTier = null;
+
     public function __construct(
         private readonly LiveTennisApi $client,
         public string $status = 'live',
@@ -58,12 +64,29 @@ final class TennisScores extends Component
             $this->matches = $this->client->listMatches($this->status, $this->tour, $this->limit)->data;
         } catch (UpgradeRequired $e) {
             $this->upgradeRequired = true;
+            $this->requiredTier = self::tierFromBody($e->getBody());
             $this->error = $e->getMessage();
             $this->matches = [];
         } catch (LiveTennisApiError $e) {
             $this->error = $e->getMessage();
             $this->matches = [];
         }
+    }
+
+    /**
+     * Read the plan from the API's own answer. The client's required-tier
+     * field is not used, because older client releases infer it from a
+     * stale path table. Only FREE, BASIC, PRO and ULTRA are accepted.
+     */
+    private static function tierFromBody(mixed $body): ?string
+    {
+        if (!is_array($body) || !isset($body['upgrade_tier']) || !is_string($body['upgrade_tier'])) {
+            return null;
+        }
+
+        $tier = strtoupper(trim($body['upgrade_tier']));
+
+        return in_array($tier, ['FREE', 'BASIC', 'PRO', 'ULTRA'], true) ? $tier : null;
     }
 
     public function render(): View

@@ -50,7 +50,7 @@ $fixtures = LiveTennis::listFixtures(tour: 'atp');
 // Cross-era head-to-head: results archive + our own completed matches. BASIC.
 $h2h = LiveTennis::getHeadToHead('federer', 'nadal');
 
-// Point-in-time rankings. Listing mode (PRO); per-player as-of mode (ULTRA).
+// Point-in-time rankings. ULTRA in both modes.
 $table = LiveTennis::listRankings(systems: 'atp', limit: 100);
 
 // The point-by-point tape for one match — works on a LIVE match too. BASIC.
@@ -91,6 +91,7 @@ Attributes: `status` (`live` | `upcoming` | `completed`), `limit`, `tour`
 BASIC tier ($9.99/mo) or any History plan — on a free key the component renders
 a visible upgrade notice (with a link to
 <https://livetennisapi.com/subscribe/upgrade>) instead of scores.
+The notice names the plan the API names in `upgrade_tier`, or says "a higher plan".
 
 ## Endpoints and tiers
 
@@ -101,9 +102,9 @@ a visible upgrade notice (with a link to
 | `listTournaments` `getTournament` `getUsage` | ✅ | ✅ | ✅ | ✅ |
 | `listCompletedMatches` `getHistoryMatch` (history tape) | — | ✅¹ | ✅ | ✅ |
 | `getHeadToHead` · `listArchiveMatches` `getArchiveMatch` `listArchivePlayers` `getArchiveCareer` (1968–2022 results archive) | — | ✅¹ | ✅ | ✅ |
-| `listMatchEvents` `listMarkets` `getMarketPrices` `listMatchPrices` | — | — | ✅ | ✅ |
-| `listRankings` (rank-ordered listing) | — | — | ✅ | ✅ |
-| `listHistoryPackages` `getHistoryPackage` (bulk downloads)² | — | — | ✅ | ✅ |
+| `listMatchEvents` `listMarkets` `getMarketPrices` `listMatchPrices` | — | — | —³ | ✅ |
+| `listRankings` (rank-ordered listing) | — | — | —³ | ✅ |
+| `listHistoryPackages` `getHistoryPackage` (bulk downloads)² | — | — | —³ | ✅ |
 | `listRankings` (per-player as-of records) | — | — | — | ✅ |
 | `getMatchStatistics` (in-play statistics) | — | — | — | ✅ |
 | `listRallyMatches` `getRallyMatch` `getMatchRally` `getChartingPlayer` `getChartingMatch` (shot-by-shot) | — | — | — | ✅ |
@@ -116,6 +117,7 @@ and `rally` (yearly charted-rally exports) packages need ULTRA; `archive`
 (yearly 1968–2022 results exports) has the same entitlement as the tape
 packages. The yearly kinds use a bare-year `YYYY` period. The `year` archive
 listing needs ULTRA (also unlocked by History Business or a 1-year package).
+³ A Pro subscription that was active when the change took effect on 30 December 2026 keeps these while it runs.
 
 List endpoints paginate with `limit` (≤200, default 50) and `offset`, and accept
 the new filters where documented: `player` (repeatable), `from`/`to`, `country`
@@ -131,12 +133,16 @@ rejected with a 400, never silently ignored.
 | PRO | 300 | 10,000 | $29.99/mo |
 | ULTRA | 600 | 500,000 | $99.99/mo |
 
+PRO is the BASIC data with 10,000 calls a day and 300 a minute.
+
 At 100/day, a free key polling faster than every ~15 minutes will spend its
-allowance before the day ends — an always-on `<x-tennis-scores />` page belongs
-on BASIC. Every response carries `X-RateLimit-Limit` / `-Remaining` / `-Reset`
+allowance before the day ends. Live scores on an always-on site or app, such as
+a `<x-tennis-scores />` page, are an ULTRA use. Every response carries
+`X-RateLimit-Limit` / `-Remaining` / `-Reset`
 headers; a 429 carries `Retry-After`, and the client retries per-minute 429s
 for you. Calling above your tier throws
-`LiveTennisApi\Exception\UpgradeRequired`, which names the tier you need.
+`LiveTennisApi\Exception\UpgradeRequired`. The plan you need is `upgrade_tier`
+in `$e->getBody()`.
 
 ## Authentication
 

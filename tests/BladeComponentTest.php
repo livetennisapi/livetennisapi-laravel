@@ -61,17 +61,53 @@ final class BladeComponentTest extends TestCase
         $this->bindFakeClient([
             new Response(403, ['Content-Type' => 'application/json'], json_encode([
                 'error' => 'upgrade_required',
-                'message' => 'Completed-match listings need the BASIC tier ($9.99/mo) or any History plan.',
+                'upgrade_tier' => 'basic',
             ])),
         ], maxRetries: 0);
 
         $html = Blade::render('<x-tennis-scores status="completed" />');
 
         $this->assertStringContainsString('lta-scores-upgrade', $html);
-        $this->assertStringContainsString('BASIC tier', $html);
+        $this->assertStringContainsString('need the BASIC plan', $html);
         $this->assertStringContainsString('History plan', $html);
         $this->assertStringContainsString('https://livetennisapi.com/subscribe/upgrade', $html);
         $this->assertStringNotContainsString('unavailable', $html);
+    }
+
+    public function testUpgradeNoticeNamesThePlanTheBodyNames(): void
+    {
+        // The plan comes from the body's `upgrade_tier`, trimmed and
+        // case-insensitive, never from a hard-coded tier.
+        $this->bindFakeClient([
+            new Response(403, ['Content-Type' => 'application/json'], json_encode([
+                'error' => 'upgrade_required',
+                'upgrade_tier' => ' Ultra ',
+            ])),
+        ], maxRetries: 0);
+
+        $html = Blade::render('<x-tennis-scores status="completed" />');
+
+        $this->assertStringContainsString('need the ULTRA plan', $html);
+        $this->assertStringNotContainsString('BASIC', $html);
+    }
+
+    public function testUpgradeNoticeSaysHigherPlanWhenTheBodyNamesNone(): void
+    {
+        foreach ([
+            ['error' => 'upgrade_required'],
+            ['error' => 'upgrade_required', 'upgrade_tier' => 'platinum'],
+        ] as $body) {
+            $this->bindFakeClient([
+                new Response(403, ['Content-Type' => 'application/json'], json_encode($body)),
+            ], maxRetries: 0);
+
+            $html = Blade::render('<x-tennis-scores status="completed" />');
+
+            $this->assertStringContainsString('lta-scores-upgrade', $html);
+            $this->assertStringContainsString('need a higher plan', $html);
+            $this->assertStringNotContainsString('BASIC', $html);
+            $this->assertStringNotContainsString('platinum', $html);
+        }
     }
 
     public function testAttributesOverrideDefaults(): void
