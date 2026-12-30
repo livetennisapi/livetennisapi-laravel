@@ -1,7 +1,7 @@
 {{-- Server-rendered live tennis scores. All values escaped via {{ }}. --}}
 <div class="lta-live-scores" data-status="{{ $status }}">
     @if ($upgradeRequired)
-        <p class="lta-scores-upgrade">Completed-match listings need the BASIC tier ($9.99/mo) or any History plan &mdash; <a href="https://livetennisapi.com/subscribe/upgrade">upgrade at livetennisapi.com/subscribe/upgrade</a>.</p>
+        <p class="lta-scores-upgrade">Completed-match listings need {{ $requiredTier !== null ? "the {$requiredTier} plan" : 'a higher plan' }} or any History plan. <a href="https://livetennisapi.com/subscribe/upgrade">Upgrade at livetennisapi.com/subscribe/upgrade</a>.</p>
     @elseif ($error)
         <p class="lta-scores-error">Live scores are unavailable right now.</p>
     @elseif (count($matches) === 0)

@@ -4,6 +4,25 @@ All notable changes to `livetennisapi/livetennisapi-laravel` are documented here
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versions follow [SemVer](https://semver.org).
 
+## [1.1.1] - 2026-12-30
+
+### Changed
+
+- Match events, market prices, the rankings listing and bulk packages need
+  ULTRA from 30 December 2026. The README tier table now shows this.
+  A Pro subscription that was active when the change took effect keeps these while it runs.
+- PRO is the BASIC data with 10,000 calls a day and 300 a minute.
+- The README no longer puts an always-on `<x-tennis-scores />` page on BASIC.
+  Live scores on a site or app are an ULTRA use.
+- The README header matches the other clients and documents all four
+  history-package kinds. The package author is Synapse Research Ltd.
+
+### Fixed
+
+- The `<x-tennis-scores />` upgrade notice reads the plan from `upgrade_tier`
+  in the 403 body. When the body names none, it says "a higher plan". It no
+  longer hard-codes BASIC.
+
 ## [1.1.0] — 2026-08-07
 
 ### Added
